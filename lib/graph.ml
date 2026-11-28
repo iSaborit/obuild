@@ -37,11 +37,11 @@ module Make (V : Map.OrderedType) : S with type vertex = V.t = struct
   let empty = { nodes = VMap.empty ; edges = VMap.empty }
 
   let add_node v data g =
-    if Map.find v g.nodes then Error (Duplicate_node v)
+    if VMap.mem v g.nodes then Error (Duplicate_node v)
     else
       Ok {
-        nodes : VMap.add v data g.nodes;
-        edges : VMap.add v VSet.empty g.edges;
+        nodes = VMap.add v data g.nodes;
+        edges = VMap.add v VSet.empty g.edges;
       }
 
   let add_edge ~from:_ ~to_:_ _g = failwith "TODO"

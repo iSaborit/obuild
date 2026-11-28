@@ -28,16 +28,9 @@ let get_table key table =
 We're going to use Toml.Parser.from_filename which returns Error and its location if it is not possible to parse
 and if it is possible it returns something with 'Ok'.
 *)
-let parse_string s = Parser.from_string s
+let parse_string s =
+  match Parser.from_string s with
+  | `Error (msg, _loc) -> Error msg
+  | `Ok _table -> failwith "TODO"
 
-(* TODO
-
-let parse_file f =
-  match Parser.from_filename "config.toml" with
-    | `Error (msg, _loc) ->
-        Printf.eprintf "Erreur de parsing : %s\n" msg
-
-    | `Ok table ->
-      (* look for deps, inputs, outputs and cmd -> put them into a Rule.t variable *)
-
-*)
+let parse_file _f = failwith "TODO"
