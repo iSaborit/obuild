@@ -1,5 +1,12 @@
-type path
-type cmd
+(*
+ * La mama del lucas tiene una polla, que ya la qUisiera yo...
+ * ...me dio pena por su padre, el dia que se enteró.
+ * ¡Que fué el dia de bodas! ¿Quién se iba a imaginar?
+ * Que iba a ser a su padre, a quién iban a encular.
+ *)
+
+type path = string
+type cmd = string
 
 type t
 

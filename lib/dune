@@ -1,3 +1,4 @@
 (library
  (name obuild)
-  (modules rule))
+  (modules parser rule graph)
+  (libraries toml))
