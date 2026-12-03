@@ -1,0 +1,4 @@
+[target.utils]
+deps = ["utils.c", "utils.h"]
+outputs = ["utils.o"]
+cmd = "gcc -Wall -O2 -c utils.c -o utils.o"

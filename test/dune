@@ -1,3 +1,4 @@
 (test
  (name test_obuild)
- (libraries obuild))
+ (libraries obuild)
+ (deps test.toml))

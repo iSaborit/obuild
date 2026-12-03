@@ -1,4 +1,5 @@
 open Toml
+open Rule
 
 (* Functions to help then *)
 
@@ -13,6 +14,7 @@ let get_bool key table =
   | _ -> None
 
 (* Ça ce sera pour récupérer les valeurs comme ["utils.c", "utils.h"] *)
+(* TODO: Add edge cases e.g. empty string or empty list. *)
 let get_str_list key table =
   match Types.Table.find_opt (Types.Table.Key.of_string key) table with
   | Some (Types.TArray (Types.NodeString list)) -> Some list
@@ -28,9 +30,54 @@ let get_table key table =
 We're going to use Toml.Parser.from_filename which returns Error and its location if it is not possible to parse
 and if it is possible it returns something with 'Ok'.
 *)
-let parse_string s =
-  match Parser.from_string s with
-  | `Error (msg, _loc) -> Error msg
-  | `Ok _table -> failwith "TODO"
 
-let parse_file _f = failwith "TODO"
+let serialize_table table name =
+
+  let deps =
+    match get_str_list "deps" table with
+    | Some d -> d
+    | None -> []
+  in
+
+  let inputs =
+    match get_str_list "inputs" table with
+      | Some i -> i
+      | None -> []
+  in
+
+  let outputs =
+    match get_str_list "outputs" table with
+    | Some o -> o
+    | None -> []
+  in
+
+  let cmd =
+    match get_string "cmd" table with
+    | Some c -> c
+    | None -> failwith "No command."
+  in
+
+  Rule.make ~name:name ~deps:deps
+    ~inputs:inputs
+    ~outputs:outputs
+    ~cmd:cmd
+
+let parse_file f =
+  try
+    match Parser.from_filename f with
+    | `Error (msg, loc) -> Error msg
+
+    | `Ok table_root -> match get_table "target" table_root with
+      | Some table ->
+
+        let x = Types.Table.fold (fun key valeur acc ->
+          let name = Types.Table.Key.to_string key in
+          match valeur with
+          | Types.TTable t -> let target = serialize_table t name in target :: acc
+          | _ -> acc
+        ) table [] in
+
+        Ok x
+
+      | None -> Ok []
+  with Sys_error msg -> Error msg
